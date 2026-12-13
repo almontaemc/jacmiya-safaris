@@ -61,7 +61,7 @@ export default function VoucherDetail({ params }: { params: Promise<{ id: string
 
   const companyName = settings?.companyName ?? "Jacmiya Safaris";
   const companyEmail = settings?.companyEmail ?? "info@jacmiyasafaris.com";
-  const companyPhone = settings?.companyPhone ?? "+254 716 482 995";
+  const companyPhone = settings?.companyPhone ?? "+254 116 482 995";
   const companyWebsite = (settings?.companyWebsite ?? "https://www.jacmiyasafaris.com").replace(/^https?:\/\//, "");
 
   const pax = `${voucher.adults} adult${voucher.adults !== 1 ? "s" : ""}`

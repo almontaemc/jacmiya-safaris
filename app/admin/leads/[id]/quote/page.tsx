@@ -42,7 +42,7 @@ export default function QuotePage({ params }: { params: Promise<{ id: string }> 
 
   const companyName = settings?.companyName ?? "Jacmiya Safaris";
   const companyEmail = settings?.companyEmail ?? "info@jacmiyasafaris.com";
-  const companyPhone = settings?.companyPhone ?? "+254 716 482 995";
+  const companyPhone = settings?.companyPhone ?? "+254 116 482 995";
   const companyAddress = settings?.companyAddress ?? "Nairobi, Kenya";
   const companyWebsite = settings?.companyWebsite ?? "https://www.jacmiyasafaris.com";
 

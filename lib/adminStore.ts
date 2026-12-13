@@ -68,7 +68,7 @@ const INITIAL_REVIEWS: Review[] = [
 const DEFAULT_SETTINGS: AppSettings = {
   companyName: "Jacmiya Safaris",
   companyEmail: "info@jacmiyasafaris.com",
-  companyPhone: "+254 716 482 995",
+  companyPhone: "+254 116 482 995",
   companyAddress: "Nairobi, Kenya",
   companyWebsite: "https://www.jacmiyasafaris.com",
   tagline: "Discover the Wild Heart of Africa",
@@ -99,7 +99,15 @@ function withoutDemo<T>(key: string, rows: T[], isDemo: (row: T) => boolean): T[
 export function getSettings(): AppSettings {
   if (typeof window === "undefined") return DEFAULT_SETTINGS;
   const raw = localStorage.getItem(SETTINGS_KEY);
-  if (raw) return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+  if (raw) {
+    const saved = { ...DEFAULT_SETTINGS, ...JSON.parse(raw) } as AppSettings;
+    // Earlier versions defaulted to a wrong number (0716…); correct it if it was saved.
+    if (saved.companyPhone && saved.companyPhone.replace(/\D/g, "").endsWith("716482995")) {
+      saved.companyPhone = DEFAULT_SETTINGS.companyPhone;
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(saved));
+    }
+    return saved;
+  }
   return DEFAULT_SETTINGS;
 }
 

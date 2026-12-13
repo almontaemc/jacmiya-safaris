@@ -150,7 +150,7 @@ export default function SettingsPage() {
             </div>
             <div>
               <label className={labelCls}>Phone</label>
-              <input value={settings.companyPhone} onChange={(e) => setSettings({ ...settings, companyPhone: e.target.value })} className={inputCls} placeholder="+254 716 482 995" />
+              <input value={settings.companyPhone} onChange={(e) => setSettings({ ...settings, companyPhone: e.target.value })} className={inputCls} placeholder="+254 116 482 995" />
             </div>
             <div>
               <label className={labelCls}>Address</label>
