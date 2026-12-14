@@ -5,9 +5,9 @@ import { useRouter } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
 import { homePathFor } from "@/lib/adminAccess";
 import type { SessionUser } from "@/components/admin/AdminSession";
-import { Eye, EyeOff, Lock, Mail, User } from "lucide-react";
+import { Eye, EyeOff, KeyRound, Lock, Mail, User } from "lucide-react";
 
-type Mode = "checking" | "login" | "setup";
+type Mode = "checking" | "login" | "setup" | "code";
 
 export default function AdminLogin() {
   const router = useRouter();
@@ -16,6 +16,8 @@ export default function AdminLogin() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
+  const [code, setCode] = useState("");
+  const [sentTo, setSentTo] = useState("");
   const [show, setShow] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -43,9 +45,19 @@ export default function AdminLogin() {
       if (mode === "setup") {
         await api("/api/auth/setup", { method: "POST", body: { name, email, password } });
         router.replace("/admin");
-      } else {
-        const { user } = await api<{ user: SessionUser }>("/api/auth/login", { method: "POST", body: { email, password } });
+      } else if (mode === "code") {
+        const { user } = await api<{ user: SessionUser }>("/api/auth/verify-code", { method: "POST", body: { code } });
         router.replace(homePathFor(user));
+      } else {
+        const res = await api<{ user?: SessionUser; twoFactor?: boolean; sentTo?: string }>("/api/auth/login", { method: "POST", body: { email, password } });
+        if (res.twoFactor) {
+          setSentTo(res.sentTo ?? "");
+          setCode("");
+          setMode("code");
+          setLoading(false);
+          return;
+        }
+        router.replace(homePathFor(res.user!));
       }
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not reach the server. Check your connection and try again.");
@@ -64,7 +76,11 @@ export default function AdminLogin() {
           <img src="/logo.png" alt="Jacmiya Safaris" className="h-20 w-auto mx-auto mb-4" />
           <h1 className="text-white text-xl font-semibold">Admin Portal</h1>
           <p className="text-white/40 text-sm mt-1">
-            {mode === "setup" ? "First-time setup — create the owner account" : "Sign in to manage your website"}
+            {mode === "setup"
+              ? "First-time setup — create the owner account"
+              : mode === "code"
+                ? "Two-step verification"
+                : "Sign in to manage your website"}
           </p>
         </div>
 
@@ -80,6 +96,36 @@ export default function AdminLogin() {
               </div>
             )}
 
+            {mode === "code" && (
+              <div>
+                <p className="text-sm text-gray-600 mb-4">
+                  We emailed a 6-digit code to <span className="font-semibold text-gray-800">{sentTo || "the verification address"}</span>. It expires in 10 minutes.
+                </p>
+                <label className={labelCls}>Sign-in code</label>
+                <div className="relative">
+                  <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  <input
+                    value={code}
+                    onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    autoFocus
+                    placeholder="123456"
+                    required
+                    className={`${inputCls} tracking-[0.4em]`}
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => { setMode("login"); setCode(""); setError(""); }}
+                  className="mt-2 text-xs text-gray-500 underline hover:text-gray-700"
+                >
+                  Didn&apos;t get it? Sign in again for a new code
+                </button>
+              </div>
+            )}
+
+            {mode !== "code" && (<>
             <div>
               <label className={labelCls}>Email</label>
               <div className="relative">
@@ -116,6 +162,7 @@ export default function AdminLogin() {
                 <p className="text-xs text-gray-400 mt-1.5">At least 8 characters. This account will have full access.</p>
               </div>
             )}
+            </>)}
 
             {error && (
               <div className="bg-red-50 border border-red-200 rounded-lg px-4 py-3 text-red-600 text-sm">{error}</div>
@@ -123,11 +170,11 @@ export default function AdminLogin() {
 
             <button
               type="submit"
-              disabled={loading || !email || !password}
+              disabled={loading || (mode === "code" ? code.length !== 6 : !email || !password)}
               className="w-full py-3 rounded-xl text-sm font-semibold text-white transition-colors disabled:opacity-60"
               style={{ backgroundColor: "#2C4A1E" }}
             >
-              {loading ? "Please wait…" : mode === "setup" ? "Create Owner Account" : "Sign In"}
+              {loading ? "Please wait…" : mode === "setup" ? "Create Owner Account" : mode === "code" ? "Verify" : "Sign In"}
             </button>
 
             <p className="text-center text-gray-400 text-xs">Authorised access only</p>

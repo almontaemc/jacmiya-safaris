@@ -22,6 +22,16 @@ create table if not exists sessions (
 );
 create index if not exists sessions_user_idx on sessions (user_id);
 
+-- Pending Owner sign-ins waiting for the emailed 6-digit code (see lib/server/twoFactor.ts).
+create table if not exists login_challenges (
+  id         text primary key,                 -- also held in the jm_2fa httpOnly cookie
+  user_id    text not null references users(id) on delete cascade,
+  code_hash  text not null,                    -- sha256 of "<id>:<code>"
+  attempts   integer not null default 0,
+  expires_at timestamptz not null,
+  created_at timestamptz not null default now()
+);
+
 create table if not exists vouchers (
   id               text primary key,
   voucher_number   integer not null unique,
