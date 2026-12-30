@@ -29,7 +29,7 @@ export function useCurrency() {
 
 export function formatPrice(ksh: number, usd: number, currency: Currency): string {
   if (currency === "KSH") {
-    return `KSH ${ksh.toLocaleString()}`;
+    return `KSH ${ksh.toLocaleString("en-US")}`;
   }
-  return `USD ${usd.toLocaleString()}`;
+  return `USD ${usd.toLocaleString("en-US")}`;
 }
